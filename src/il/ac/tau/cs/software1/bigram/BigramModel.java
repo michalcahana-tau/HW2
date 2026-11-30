@@ -1,8 +1,10 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Locale;
@@ -109,9 +111,9 @@ public class BigramModel {
     /*
      * @post: mVocabulary = prev(mVocabulary)
      * 
-     * @post: mBigramCounts = prev(mBigramCounts)
+     * @post: mBigramCsounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { 
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
         // Q2
         File file = new File(fileName);
         BufferedReader reader = new BufferedReader(new FileReader(file));
@@ -132,6 +134,7 @@ public class BigramModel {
                 }
             }
         }
+        reader.close();
         return counts;
     }
 
@@ -141,7 +144,36 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+        String baseName  = fileName; // select filename
+        // vocab:
+        String path = baseName + VOC_FILE_SUFFIX;
+        BufferedWriter writer = new BufferedWriter(new FileWriter(new File(path)));
+        String[] voc = mVocabulary;
+        String wordscontent = "%d words".formatted(voc.length);
+        writer.write(wordscontent);
+        writer.newLine();
+        for (int i = 0 ; i < voc.length;i++){
+            String icontent = "%d,%s".formatted(i, voc[i]);
+            writer.write(icontent);
+            writer.newLine();
+        }
+        writer.close();  
+        
+        // Counts:
+        path = baseName + COUNTS_FILE_SUFFIX;
+        BufferedWriter countswriter = new BufferedWriter(new FileWriter(new File(path)));
+        int[][] counts = mBigramCounts;
+        for (int i = 0 ; i < counts.length;i++){
+            for (int j = 0 ; j < counts.length;j++){
+                if (counts[i][j]> 0){
+                String icontent = "%d,%d:%d".formatted(i, j, counts[i][j]);
+                countswriter.write(icontent);
+                countswriter.newLine();
+                }
+            }
+        }
+        countswriter.close();  
+
     }
 
     /*

@@ -31,10 +31,10 @@ public class BigramModelTester {
     };
     public static final String[] WORDS_TO_TRY = { "good", "he", "said", "man", "day" };
     
-    //Main:
+    //Main:xs
     public static void main(String[] args) throws IOException {
-    // localTest();
-    defaultTests();
+    localTest();
+    // defaultTests();`
     // edgeCaseTestsQ1();
     return;
     }
@@ -186,42 +186,43 @@ public class BigramModelTester {
 
         //Q2 Checks:
         String fileName = ALL_YOU_NEED_FILENAME;
+        sG.initModel(ALL_YOU_NEED_FILENAME);
+        sG.saveModel("../scratch/test_model");
 
-        // Custom - checking a non vocab word:
-        System.err.println("Non vocab word check: ");
-        String [] custom_voc = {"love", "you"};
-        voc = custom_voc;
-        System.err.println(Arrays.toString(voc));
-        int[][] resultcounts = sG.buildCountsArray(fileName,voc);
-        System.err.println(Arrays.deepToString(resultcounts));
+        // // Custom - checking a non vocab word:
+        // System.err.println("Non vocab word check: ");
+        // String [] custom_voc = {"love", "you"};
+        // voc = custom_voc;
+        // System.err.println(Arrays.toString(voc));
+        // int[][] resultcounts = sG.buildCountsArray(fileName,voc);
+        // System.err.println(Arrays.deepToString(resultcounts));
 
-        // Custom - with numbers 
-        System.err.println("Numbers Check: ");
-        String path = makeTempFile("love all 41412 you\nlove 541124 you");
-        voc = sG.buildVocabularyIndex(path);
-        int[][] counts = sG.buildCountsArray(path, voc);
-        System.err.println(Arrays.toString(voc));
-        System.err.println(Arrays.deepToString(counts));
+        // // Custom - with numbers 
+        // System.err.println("Numbers Check: ");
+        // String path = makeTempFile("love all 41412 you\nlove 541124 you");
+        // voc = sG.buildVocabularyIndex(path);
+        // int[][] counts = sG.buildCountsArray(path, voc);
+        // System.err.println(Arrays.toString(voc));
+        // System.err.println(Arrays.deepToString(counts));
 
-        //Check on empty text: 
-        System.err.println("Empty text check: ");
-        path = makeTempFile("");
-        voc = sG.buildVocabularyIndex(path);
-        counts = sG.buildCountsArray(path, voc);
-        System.err.println(Arrays.toString(voc));
-        System.err.println(Arrays.deepToString(counts));
-
+        // //Check on empty text: 
+        // System.err.println("Empty text check: ");
+        // path = makeTempFile("");
+        // voc = sG.buildVocabularyIndex(path);
+        // counts = sG.buildCountsArray(path, voc);
+        // System.err.println(Arrays.toString(voc));
+        // System.err.println(Arrays.deepToString(counts));
         //
         System.out.println("Local Done");
     }
 
-    private static String makeTempFile(String content) throws IOException {
-        File temp = File.createTempFile("bigram_test_", ".txt");
-        temp.deleteOnExit(); // automatically cleaned up when the program finishes
-        BufferedWriter writer = new BufferedWriter(new FileWriter(temp));
-        writer.write(content);
-        writer.close();
-        return temp.getAbsolutePath();
-    }
+    // private static String makeTempFile(String content) throws IOException {
+    //     File temp = File.createTempFile("bigram_test_", ".txt");
+    //     temp.deleteOnExit(); // automatically cleaned up when the program finishes
+    //     BufferedWriter writer = new BufferedWriter(new FileWriter(temp));
+    //     writer.write(content);
+    //     writer.close();
+    //     return temp.getAbsolutePath();
+    // }
 
 }
