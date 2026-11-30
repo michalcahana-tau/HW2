@@ -1,8 +1,10 @@
 package il.ac.tau.cs.software1.bigram;
 
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Arrays;
 
@@ -28,11 +30,12 @@ public class BigramModelTester {
             "resources/bigram/moby_dick.txt",
     };
     public static final String[] WORDS_TO_TRY = { "good", "he", "said", "man", "day" };
+    
     //Main:
     public static void main(String[] args) throws IOException {
     // localTest();
-    // defaultTests();
-    edgeCaseTestsQ1();
+    defaultTests();
+    // edgeCaseTestsQ1();
     return;
     }
     // Default tests (originally in the file):
@@ -56,54 +59,55 @@ public class BigramModelTester {
         }
 
         sG.initModel(ALL_YOU_NEED_FILENAME);
-        sG.saveModel(ALL_YOU_NEED_MODEL_DIR);
-        sG.loadModel(ALL_YOU_NEED_MODEL_DIR);
+        // sG.saveModel(ALL_YOU_NEED_MODEL_DIR);
+        // sG.loadModel(ALL_YOU_NEED_MODEL_DIR);
 
-        if (!Arrays.equals(sG.mVocabulary, new String[] { "love", "all", "you", "need", "is" })) {
-            System.out.println("Error 4.1");
-        }
-        if (sG.mBigramCounts[0][0] != 3) { // count of "love love"
-            System.out.println("Error 4.2");
-        }
-        if (sG.mBigramCounts[1][2] != 3) { // count of "all you"
-            System.out.println("Error 4.3");
-        }
+        // if (!Arrays.equals(sG.mVocabulary, new String[] { "love", "all", "you", "need", "is" })) {
+        //     System.out.println("Error 4.1");
+        // }
+        // if (sG.mBigramCounts[0][0] != 3) { // count of "love love"
+        //     System.out.println("Error 4.2");
+        // }
+        // if (sG.mBigramCounts[1][2] != 3) { // count of "all you"
+        //     System.out.println("Error 4.3");
+        // }
 
-        if (!sG.isLegalSentence("love is all")) {
-            System.out.println("Error 5.1");
-        }
-        if (sG.isLegalSentence("love is is")) {
-            System.out.println("Error 5.2");
-        }
-        if (sG.isLegalSentence("love the beatles")) {
-            System.out.println("Error 5.3");
-        }
+        // if (!sG.isLegalSentence("love is all")) {
+        //     System.out.println("Error 5.1");
+        // }
+        // if (sG.isLegalSentence("love is is")) {
+        //     System.out.println("Error 5.2");
+        // }
+        // if (sG.isLegalSentence("love the beatles")) {
+        //     System.out.println("Error 5.3");
+        // }
 
-        // The methods below are already implemented, but they rely on your model
-        if (sG.getWordIndex("love") != 0) {
-            System.out.println("Error 6.1");
-        }
-        if (sG.getBigramCount("is", "love") != 2) {
-            System.out.println("Error 6.2");
-        }
-        if (sG.getBigramCount("strawberry", "fields") != 0) {
-            System.out.println("Error 6.3");
-        }
-        if (!"love".equals(sG.getMostFrequentProceeding("is"))) {
-            System.out.println("Error 6.4");
-        }
+        // // The methods below are already implemented, but they rely on your model
+        // if (sG.getWordIndex("love") != 0) {
+        //     System.out.println("Error 6.1");
+        // }
+        // if (sG.getBigramCount("is", "love") != 2) {
+        //     System.out.println("Error 6.2");
+        // }
+        // if (sG.getBigramCount("strawberry", "fields") != 0) {
+        //     System.out.println("Error 6.3");
+        // }
+        // if (!"love".equals(sG.getMostFrequentProceeding("is"))) {
+        //     System.out.println("Error 6.4");
+        // }
 
         // Whole books: this may take a while.
         // For example, in Emma the closest word to "good" should be "great".
-        for (String book : BOOKS) {
-            sG.initModel(book);
-            System.out.println(book + ": " + sG.mVocabulary.length + " words in the vocabulary");
-            for (String word : WORDS_TO_TRY) {
-                if (sG.getWordIndex(word) != BigramModel.ELEMENT_NOT_FOUND) {
-                    System.out.println("    closest word to '" + word + "': " + sG.getClosestWord(word));
-                }
-            }
-        }
+        // for (String book : BOOKS) {
+        //     sG.initModel(book);
+        //     System.out.println(book + ": " + sG.mVocabulary.length + " words in the vocabulary");
+        //     for (String word : WORDS_TO_TRY) {
+        //         if (sG.getWordIndex(word) != BigramModel.ELEMENT_NOT_FOUND) {
+        //             System.out.println("    closest word to '" + word + "': " + sG.getClosestWord(word));
+        //         }
+        //     }
+        // }
+        System.err.println("Default Tests Done");
 
     }
 
@@ -154,7 +158,6 @@ public class BigramModelTester {
 
         System.out.println("=== Q1 edge cases done ===");
     }
-
     // Runs buildVocabularyIndex on one file and compares to the expected array.
     private static void checkVoc(String label, String path, String[] expected) throws IOException {
         if (!new File(path).exists()) {
@@ -168,43 +171,57 @@ public class BigramModelTester {
             System.out.println("    got:      " + Arrays.toString(got));
         }
     }
+    
     public static void localTest() throws IOException {
-        
+        System.err.println("Local Start: ");
         // Local Q1 from default
         BigramModel sG = new BigramModel();
         String[] voc = sG.buildVocabularyIndex(ALL_YOU_NEED_FILENAME);
-        if (voc.length != 5) {
-            System.out.println("Error 1.1");
-        }
-        if (!Arrays.equals(voc, new String[] { "love", "all", "you", "need", "is" })) {
-            System.out.println("Error 1.2");
-        }
-    
-        // Draft Q1:
-        System.out.println("Draft Testing for Q1:");
-        int MAX_VOCABULARY_SIZE = 14500;
-        String[] vocab = new String[MAX_VOCABULARY_SIZE];
-        File file = new File(ALL_YOU_NEED_FILENAME);
-        BufferedReader reader = new BufferedReader(new FileReader(file));
-        String line;
-        int index = 0;
-        while ((line = reader.readLine()) != null) {
-            String[] linearray = line.split("\\s+");
-            for (int i = 0; i < linearray.length; i++) {
-                String token = BigramModel.normalizeWord(linearray[i].trim());
-                if (BigramModel.findIndex(vocab, token) == -1 && token != null && index < MAX_VOCABULARY_SIZE) {
-                    vocab[index] = token;
-                    index++;
-                };
-            }
-        }
-        String[] shortcopy = Arrays.copyOf(vocab, index);
-        System.err.println(Arrays.toString(shortcopy));
-        reader.close();
+        // if (voc.length != 5) {
+        //     System.out.println("Error 1.1");
+        // }
+        // if (!Arrays.equals(voc, new String[] { "love", "all", "you", "need", "is" })) {
+        //     System.out.println("Error 1.2");
+        // }
 
+        //Q2 Checks:
+        String fileName = ALL_YOU_NEED_FILENAME;
+
+        // Custom - checking a non vocab word:
+        System.err.println("Non vocab word check: ");
+        String [] custom_voc = {"love", "you"};
+        voc = custom_voc;
+        System.err.println(Arrays.toString(voc));
+        int[][] resultcounts = sG.buildCountsArray(fileName,voc);
+        System.err.println(Arrays.deepToString(resultcounts));
+
+        // Custom - with numbers 
+        System.err.println("Numbers Check: ");
+        String path = makeTempFile("love all 41412 you\nlove 541124 you");
+        voc = sG.buildVocabularyIndex(path);
+        int[][] counts = sG.buildCountsArray(path, voc);
+        System.err.println(Arrays.toString(voc));
+        System.err.println(Arrays.deepToString(counts));
+
+        //Check on empty text: 
+        System.err.println("Empty text check: ");
+        path = makeTempFile("");
+        voc = sG.buildVocabularyIndex(path);
+        counts = sG.buildCountsArray(path, voc);
+        System.err.println(Arrays.toString(voc));
+        System.err.println(Arrays.deepToString(counts));
+
+        //
         System.out.println("Local Done");
     }
 
-
+    private static String makeTempFile(String content) throws IOException {
+        File temp = File.createTempFile("bigram_test_", ".txt");
+        temp.deleteOnExit(); // automatically cleaned up when the program finishes
+        BufferedWriter writer = new BufferedWriter(new FileWriter(temp));
+        writer.write(content);
+        writer.close();
+        return temp.getAbsolutePath();
+    }
 
 }

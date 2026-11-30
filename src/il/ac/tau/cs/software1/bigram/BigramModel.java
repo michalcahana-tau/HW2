@@ -102,20 +102,37 @@ public class BigramModel {
             }
         }
         String[] shortcopy = Arrays.copyOf(vocab, index);
-       // System.out.println(Arrays.toString(shortcopy));
         reader.close();
         return shortcopy;
     }
-    // System.err.println(Arrays.toString(shortcopy));
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
      * 
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
-        // TODO: implement
-        return null;
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { 
+        // Q2
+        File file = new File(fileName);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        int n = vocabulary.length;
+        int[][] counts = new int[n][n];
+        String line;
+        while ((line = reader.readLine()) != null) {
+            String[] linearray = line.split("\\s+");
+            for (int i = 0 ; i < linearray.length;i++){
+                String token = BigramModel.normalizeWord(linearray[i].trim());
+                int tokenindex = BigramModel.findIndex(vocabulary, token);
+                if (tokenindex != -1 && i+1 < linearray.length){
+                    String nexttoken = BigramModel.normalizeWord(linearray[i+1].trim());
+                    int nextindex = BigramModel.findIndex(vocabulary, nexttoken); // find index
+                    if (nextindex != -1){ // covers next is: vocab word, same word 
+                        counts[tokenindex][nextindex]++;
+                    }
+                }
+            }
+        }
+        return counts;
     }
 
     /*
