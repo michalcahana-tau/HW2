@@ -1,5 +1,8 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Arrays;
 
@@ -15,26 +18,35 @@ public class BigramModelTester {
 
     // Whole books (all of them are in the public domain). Add your own!
     // Moby Dick is the only one with more than MAX_VOCABULARY_SIZE different words;
-    // its model needs about 1 GB of memory, so remove it from the list if you get an OutOfMemoryError.
+    // its model needs about 1 GB of memory, so remove it from the list if you get
+    // an OutOfMemoryError.
     public static final String[] BOOKS = {
-        "resources/bigram/emma.txt",
-        "resources/bigram/alice.txt",
-        "resources/bigram/sense_and_sensibility.txt",
-        "resources/bigram/the_man_who_was_thursday.txt",
-        "resources/bigram/moby_dick.txt",
+            "resources/bigram/emma.txt",
+            "resources/bigram/alice.txt",
+            "resources/bigram/sense_and_sensibility.txt",
+            "resources/bigram/the_man_who_was_thursday.txt",
+            "resources/bigram/moby_dick.txt",
     };
-    public static final String[] WORDS_TO_TRY = {"good", "he", "said", "man", "day"};
-
+    public static final String[] WORDS_TO_TRY = { "good", "he", "said", "man", "day" };
+    //Main:
     public static void main(String[] args) throws IOException {
+    // localTest();
+    // defaultTests();
+    edgeCaseTestsQ1();
+    return;
+    }
+    // Default tests (originally in the file):
+    public static void defaultTests() throws IOException {
+        // Q1:
         BigramModel sG = new BigramModel();
         String[] voc = sG.buildVocabularyIndex(ALL_YOU_NEED_FILENAME);
         if (voc.length != 5) {
             System.out.println("Error 1.1");
         }
-        if (!Arrays.equals(voc, new String[]{"love", "all", "you", "need", "is"})) {
+        if (!Arrays.equals(voc, new String[] { "love", "all", "you", "need", "is" })) {
             System.out.println("Error 1.2");
         }
-
+        // Q2:
         int[][] counts = sG.buildCountsArray(ALL_YOU_NEED_FILENAME, voc);
         if (counts[0][0] != 3) { // count of "love love"
             System.out.println("Error 2.1");
@@ -47,7 +59,7 @@ public class BigramModelTester {
         sG.saveModel(ALL_YOU_NEED_MODEL_DIR);
         sG.loadModel(ALL_YOU_NEED_MODEL_DIR);
 
-        if (!Arrays.equals(sG.mVocabulary, new String[]{"love", "all", "you", "need", "is"})) {
+        if (!Arrays.equals(sG.mVocabulary, new String[] { "love", "all", "you", "need", "is" })) {
             System.out.println("Error 4.1");
         }
         if (sG.mBigramCounts[0][0] != 3) { // count of "love love"
@@ -93,6 +105,106 @@ public class BigramModelTester {
             }
         }
 
-        System.out.println("done!");
     }
+
+    // Edge-case tests for Q1 (buildVocabularyIndex)..
+    public static final String EDGE_DIR = "../scratch/bigram_tests/";
+    public static void edgeCaseTestsQ1() throws IOException {
+        System.out.println("=== Q1 edge cases ===");
+
+        checkVoc("E1 illegal tokens", EDGE_DIR + "t1_illegal.txt",
+                new String[] { "love", "hello" });
+        checkVoc("E2 numbers", EDGE_DIR + "t2_numbers.txt",
+                new String[] { "some_num", "hello", "world" });
+        checkVoc("E3 case + punctuation", EDGE_DIR + "t3_case_punct.txt",
+                new String[] { "man", "man's" });
+        checkVoc("E4 tricky tokens", EDGE_DIR + "t4_tricky.txt",
+                new String[] { "3rd", "some-thing" });
+        checkVoc("E5 messy whitespace", EDGE_DIR + "t5_whitespace.txt",
+                new String[] { "hello", "world", "again" });
+        checkVoc("E6 empty file", EDGE_DIR + "t6_empty.txt",
+                new String[] {});
+        checkVoc("E7 only illegal", EDGE_DIR + "t7_only_illegal.txt",
+                new String[] {});
+
+        BigramModel sG = new BigramModel();
+
+        // E9: order of first appearance (alice.txt starts with "CHAPTER I Down the Rabbit Hole")
+        String[] alice = sG.buildVocabularyIndex("resources/bigram/alice.txt");
+        if (alice.length < 3 || !alice[0].equals("chapter") || !alice[1].equals("i")
+                || !alice[2].equals("down")) {
+            System.out.println("Error E9 first-appearance order");
+        }
+
+        // E10: @post - the fields must not change
+        sG.initModel(ALL_YOU_NEED_FILENAME);
+        String[] before = sG.mVocabulary;
+        sG.buildVocabularyIndex(EDGE_DIR + "t1_illegal.txt");
+        if (sG.mVocabulary != before) { // == / != on arrays compares identity (same object?)
+            System.out.println("Error E10 buildVocabularyIndex changed mVocabulary");
+        }
+
+        // E8: the limit (slow - Moby Dick is a big book, give it some time)
+        System.out.println("E8 running on moby_dick.txt (may take a while)...");
+        String[] moby = sG.buildVocabularyIndex("resources/bigram/moby_dick.txt");
+        if (moby.length != BigramModel.MAX_VOCABULARY_SIZE) {
+            System.out.println("Error E8 limit: expected length " + BigramModel.MAX_VOCABULARY_SIZE
+                    + ", got " + moby.length);
+        }
+
+        System.out.println("=== Q1 edge cases done ===");
+    }
+
+    // Runs buildVocabularyIndex on one file and compares to the expected array.
+    private static void checkVoc(String label, String path, String[] expected) throws IOException {
+        if (!new File(path).exists()) {
+            System.out.println("SKIPPED " + label + " (file not found: " + path + ")");
+            return;
+        }
+        String[] got = new BigramModel().buildVocabularyIndex(path);
+        if (!Arrays.equals(got, expected)) {
+            System.out.println("Error " + label);
+            System.out.println("    expected: " + Arrays.toString(expected));
+            System.out.println("    got:      " + Arrays.toString(got));
+        }
+    }
+    public static void localTest() throws IOException {
+        
+        // Local Q1 from default
+        BigramModel sG = new BigramModel();
+        String[] voc = sG.buildVocabularyIndex(ALL_YOU_NEED_FILENAME);
+        if (voc.length != 5) {
+            System.out.println("Error 1.1");
+        }
+        if (!Arrays.equals(voc, new String[] { "love", "all", "you", "need", "is" })) {
+            System.out.println("Error 1.2");
+        }
+    
+        // Draft Q1:
+        System.out.println("Draft Testing for Q1:");
+        int MAX_VOCABULARY_SIZE = 14500;
+        String[] vocab = new String[MAX_VOCABULARY_SIZE];
+        File file = new File(ALL_YOU_NEED_FILENAME);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        String line;
+        int index = 0;
+        while ((line = reader.readLine()) != null) {
+            String[] linearray = line.split("\\s+");
+            for (int i = 0; i < linearray.length; i++) {
+                String token = BigramModel.normalizeWord(linearray[i].trim());
+                if (BigramModel.findIndex(vocab, token) == -1 && token != null && index < MAX_VOCABULARY_SIZE) {
+                    vocab[index] = token;
+                    index++;
+                };
+            }
+        }
+        String[] shortcopy = Arrays.copyOf(vocab, index);
+        System.err.println(Arrays.toString(shortcopy));
+        reader.close();
+
+        System.out.println("Local Done");
+    }
+
+
+
 }
