@@ -231,7 +231,8 @@ public class BigramModel {
         }
         String[] senArray = sentence.split("\\s+");
         if (senArray.length == 1){
-            if (getWordIndex(senArray[0]) != -1){return true;}
+            if (getWordIndex(senArray[0]) != -1 ){return true;}
+            else {return false;}
         }
         // word pairs:
         for (int i = 0; i < senArray.length -1 ; i++) {
@@ -239,7 +240,7 @@ public class BigramModel {
         if (paircount == 0){return false; }
         }         
         return true;
-        
+
     }
 
     ////////////////////////////////////////////////////////////////////////
