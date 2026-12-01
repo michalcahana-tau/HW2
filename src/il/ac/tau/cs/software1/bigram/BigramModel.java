@@ -25,9 +25,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -77,9 +77,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -122,13 +122,13 @@ public class BigramModel {
         String line;
         while ((line = reader.readLine()) != null) {
             String[] linearray = line.split("\\s+");
-            for (int i = 0 ; i < linearray.length;i++){
+            for (int i = 0; i < linearray.length; i++) {
                 String token = BigramModel.normalizeWord(linearray[i].trim());
                 int tokenindex = BigramModel.findIndex(vocabulary, token);
-                if (tokenindex != -1 && i+1 < linearray.length){
-                    String nexttoken = BigramModel.normalizeWord(linearray[i+1].trim());
+                if (tokenindex != -1 && i + 1 < linearray.length) {
+                    String nexttoken = BigramModel.normalizeWord(linearray[i + 1].trim());
                     int nextindex = BigramModel.findIndex(vocabulary, nexttoken); // find index
-                    if (nextindex != -1){ // covers next is: vocab word, same word 
+                    if (nextindex != -1) { // covers next is: vocab word, same word
                         counts[tokenindex][nextindex]++;
                     }
                 }
@@ -144,35 +144,36 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void saveModel(String fileName) throws IOException { // Question 3
-        String baseName  = fileName; // select filename
-        // vocab:
-        String path = baseName + VOC_FILE_SUFFIX;
+        // String baseName = fileName; // select filename
+
+        // Vocab:
+        String path = fileName + VOC_FILE_SUFFIX;
         BufferedWriter writer = new BufferedWriter(new FileWriter(new File(path)));
         String[] voc = mVocabulary;
         String wordscontent = "%d words".formatted(voc.length);
         writer.write(wordscontent);
         writer.newLine();
-        for (int i = 0 ; i < voc.length;i++){
+        for (int i = 0; i < voc.length; i++) {
             String icontent = "%d,%s".formatted(i, voc[i]);
             writer.write(icontent);
             writer.newLine();
         }
-        writer.close();  
-        
+        writer.close();
+
         // Counts:
-        path = baseName + COUNTS_FILE_SUFFIX;
+        path = fileName + COUNTS_FILE_SUFFIX;
         BufferedWriter countswriter = new BufferedWriter(new FileWriter(new File(path)));
         int[][] counts = mBigramCounts;
-        for (int i = 0 ; i < counts.length;i++){
-            for (int j = 0 ; j < counts.length;j++){
-                if (counts[i][j]> 0){
-                String icontent = "%d,%d:%d".formatted(i, j, counts[i][j]);
-                countswriter.write(icontent);
-                countswriter.newLine();
+        for (int i = 0; i < counts.length; i++) {
+            for (int j = 0; j < counts.length; j++) {
+                if (counts[i][j] > 0) {
+                    String icontent = "%d,%d:%d".formatted(i, j, counts[i][j]);
+                    countswriter.write(icontent);
+                    countswriter.newLine();
                 }
             }
         }
-        countswriter.close();  
+        countswriter.close();
 
     }
 
@@ -180,7 +181,38 @@ public class BigramModel {
      * @pre: fileName is a legal file path
      */
     public void loadModel(String fileName) throws IOException { // Question 4
-        // TODO: implement
+        String vocpath = fileName + VOC_FILE_SUFFIX;
+        // voc
+        File file = new File(vocpath);
+        BufferedReader reader = new BufferedReader(new FileReader(file));
+        String line;
+        line = reader.readLine();
+        String[] linearray = line.split("\\s+");
+        int numwords = Integer.parseInt(linearray[0]);
+        String[] vocab = new String[numwords];
+        while ((line = reader.readLine()) != null) {
+            linearray = line.split(",",2); // split by first comma 
+            int index = Integer.parseInt(linearray[0]);
+            vocab[index] = linearray[1];
+
+        }
+        //mVocabulary = vocab;
+        //System.err.println(Arrays.toString(vocab));
+        mVocabulary = vocab;
+        reader.close();
+    
+        String countspath = fileName + COUNTS_FILE_SUFFIX;
+        file = new File(countspath);
+        reader = new BufferedReader(new FileReader(file));
+        int[][] counts = new int[numwords][numwords]; // init zeroes 
+        while ((line = reader.readLine()) != null) {
+                linearray = line.split("[,:]"); 
+                counts[Integer.parseInt(linearray[0])][Integer.parseInt(linearray[1])] = Integer.parseInt(linearray[2]);
+
+        }
+        //System.err.println(Arrays.deepToString(counts));
+        mBigramCounts = counts;
+        reader.close();
     }
 
     /*
@@ -198,10 +230,10 @@ public class BigramModel {
         return false;
     }
 
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
-    //////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////////////////////////////////
 
     /*
      * @pre: word is in lowercase
