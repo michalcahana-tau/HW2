@@ -226,7 +226,7 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        if (sentence == ""){
+        if (sentence.isEmpty()){
             return true;
         }
         String[] senArray = sentence.split("\\s+");

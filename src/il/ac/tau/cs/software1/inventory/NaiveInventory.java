@@ -12,8 +12,8 @@ public class NaiveInventory implements Inventory {
 	// - an array of Collectibles (it may be larger than the number of items
 	// actually stored)
 	// - an int that counts how many items are actually stored
-	public Collectible[] collectibles =  new Collectible[INITIAL_CAPACITY];
-	public int itemCount;
+	private Collectible[] collectibles;
+	private int itemCount;
 
 	public NaiveInventory() {// TODO: implement
 		collectibles = new Collectible[INITIAL_CAPACITY]; // new iniital inventory
