@@ -72,41 +72,41 @@ public class BigramModelTester {
             System.out.println("Error 4.3");
         }
 
-        // if (!sG.isLegalSentence("love is all")) {
-        //     System.out.println("Error 5.1");
-        // }
-        // if (sG.isLegalSentence("love is is")) {
-        //     System.out.println("Error 5.2");
-        // }
-        // if (sG.isLegalSentence("love the beatles")) {
-        //     System.out.println("Error 5.3");
-        // }
+        if (!sG.isLegalSentence("love is all")) {
+            System.out.println("Error 5.1");
+        }
+        if (sG.isLegalSentence("love is is")) {
+            System.out.println("Error 5.2");
+        }
+        if (sG.isLegalSentence("love the beatles")) {
+            System.out.println("Error 5.3");
+        }
 
-        // // The methods below are already implemented, but they rely on your model
-        // if (sG.getWordIndex("love") != 0) {
-        //     System.out.println("Error 6.1");
-        // }
-        // if (sG.getBigramCount("is", "love") != 2) {
-        //     System.out.println("Error 6.2");
-        // }
-        // if (sG.getBigramCount("strawberry", "fields") != 0) {
-        //     System.out.println("Error 6.3");
-        // }
-        // if (!"love".equals(sG.getMostFrequentProceeding("is"))) {
-        //     System.out.println("Error 6.4");
-        // }
+        // The methods below are already implemented, but they rely on your model
+        if (sG.getWordIndex("love") != 0) {
+            System.out.println("Error 6.1");
+        }
+        if (sG.getBigramCount("is", "love") != 2) {
+            System.out.println("Error 6.2");
+        }
+        if (sG.getBigramCount("strawberry", "fields") != 0) {
+            System.out.println("Error 6.3");
+        }
+        if (!"love".equals(sG.getMostFrequentProceeding("is"))) {
+            System.out.println("Error 6.4");
+        }
 
-        // Whole books: this may take a while.
-        // For example, in Emma the closest word to "good" should be "great".
-        // for (String book : BOOKS) {
-        //     sG.initModel(book);
-        //     System.out.println(book + ": " + sG.mVocabulary.length + " words in the vocabulary");
-        //     for (String word : WORDS_TO_TRY) {
-        //         if (sG.getWordIndex(word) != BigramModel.ELEMENT_NOT_FOUND) {
-        //             System.out.println("    closest word to '" + word + "': " + sG.getClosestWord(word));
-        //         }
-        //     }
-        // }
+        //Whole books: this may take a while.
+       // For example, in Emma the closest word to "good" should be "great".
+        for (String book : BOOKS) {
+            sG.initModel(book);
+            System.out.println(book + ": " + sG.mVocabulary.length + " words in the vocabulary");
+            for (String word : WORDS_TO_TRY) {
+                if (sG.getWordIndex(word) != BigramModel.ELEMENT_NOT_FOUND) {
+                    System.out.println("    closest word to '" + word + "': " + sG.getClosestWord(word));
+                }
+            }
+        }
         System.err.println("Default Tests Done");
 
     }

@@ -25,9 +25,9 @@ public class BigramModel {
         mBigramCounts = buildCountsArray(fileName, mVocabulary);
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
     // Helper methods - already implemented for you. Use them!
-    /////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
 
     /*
      * Converts a single token (a whitespace-free piece of text from the file)
@@ -77,9 +77,9 @@ public class BigramModel {
         return ELEMENT_NOT_FOUND;
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
     // Questions 1 - 5: implement these
-    /////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
 
     /*
      * @post: mVocabulary = prev(mVocabulary)
@@ -191,26 +191,26 @@ public class BigramModel {
         int numwords = Integer.parseInt(linearray[0]);
         String[] vocab = new String[numwords];
         while ((line = reader.readLine()) != null) {
-            linearray = line.split(",",2); // split by first comma 
+            linearray = line.split(",", 2); // split by first comma
             int index = Integer.parseInt(linearray[0]);
             vocab[index] = linearray[1];
 
         }
-        //mVocabulary = vocab;
-        //System.err.println(Arrays.toString(vocab));
+        // mVocabulary = vocab;
+        // System.err.println(Arrays.toString(vocab));
         mVocabulary = vocab;
         reader.close();
-    
+
         String countspath = fileName + COUNTS_FILE_SUFFIX;
         file = new File(countspath);
         reader = new BufferedReader(new FileReader(file));
-        int[][] counts = new int[numwords][numwords]; // init zeroes 
+        int[][] counts = new int[numwords][numwords]; // init zeroes
         while ((line = reader.readLine()) != null) {
-                linearray = line.split("[,:]"); 
-                counts[Integer.parseInt(linearray[0])][Integer.parseInt(linearray[1])] = Integer.parseInt(linearray[2]);
+            linearray = line.split("[,:]");
+            counts[Integer.parseInt(linearray[0])][Integer.parseInt(linearray[1])] = Integer.parseInt(linearray[2]);
 
         }
-        //System.err.println(Arrays.deepToString(counts));
+        // System.err.println(Arrays.deepToString(counts));
         mBigramCounts = counts;
         reader.close();
     }
@@ -226,11 +226,23 @@ public class BigramModel {
      * $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence == ""){
+            return true;
+        }
+        String[] senArray = sentence.split("\\s+");
+        if (senArray.length == 1){
+            if (getWordIndex(senArray[0]) != -1){return true;}
+        }
+        // word pairs:
+        for (int i = 0; i < senArray.length -1 ; i++) {
+        int paircount = getBigramCount(senArray[i],senArray[i+1]);
+        if (paircount == 0){return false; }
+        }         
+        return true;
+        
     }
 
-    /////////////////////////////////////////////////////////////////////////
+    ////////////////////////////////////////////////////////////////////////
     // Queries on the model - already implemented for you.
     // They start working once Questions 1 - 2 are done.
     /////////////////////////////////////////////////////////////////////////
