@@ -97,7 +97,7 @@ public class BigramModel {
             String[] linearray = line.split("\\s+");
             for (int i = 0; i < linearray.length; i++) {
                 String token = BigramModel.normalizeWord(linearray[i].trim());
-                if (BigramModel.findIndex(vocab, token) == -1 && token != null && index < MAX_VOCABULARY_SIZE) {
+                if (token != null && index < MAX_VOCABULARY_SIZE && BigramModel.findIndex(vocab, token) == -1 ) {
                     vocab[index] = token;
                     index++;
                 }
